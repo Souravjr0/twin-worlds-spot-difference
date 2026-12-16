@@ -1,0 +1,197 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Divergence — Twin Worlds · The Difference Engine</title>
+<meta name="description" content="Two worlds. Twelve quiet changes. A procedural spot-the-difference game across six illustrated worlds: campaign, blitz, zen, daily seed and two-player duel.">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div class="bg-glow" aria-hidden="true"></div>
+
+<header class="topbar">
+  <button class="brand" id="brandBtn" aria-label="Divergence home">
+    <span class="brand-mark" aria-hidden="true"><i></i><i></i></span>
+    <span class="brand-text">DIVERGENCE<small>Twin Worlds · The Difference Engine</small></span>
+  </button>
+  <div class="topbar-right">
+    <span class="pill" id="profilePill" title="Your saved progress">★ 0 · Level 1</span>
+    <button class="icon-btn" id="soundBtn" aria-label="Toggle sound" aria-pressed="true">♪</button>
+    <button class="icon-btn" id="motionBtn" aria-label="Toggle reduced motion" aria-pressed="false">◐</button>
+    <button class="icon-btn" id="helpBtn" aria-label="How to play">?</button>
+  </div>
+</header>
+
+<main id="app">
+  <!-- ======================= MENU ======================= -->
+  <section id="screen-menu" class="screen" aria-label="Main menu">
+    <div class="hero">
+      <div class="hero-copy">
+        <p class="eyebrow">A spot-the-difference game, reimagined</p>
+        <h1>Two worlds.<br><span class="grad">Twelve quiet changes.</span></h1>
+        <p class="lede">Every scene is painted fresh by a seeded engine — a neon Tokyo alley,
+          a deep-sea reef, a Mughal garden, a monsoon street. Then the Echo World shifts:
+          things vanish, change colour, mirror their signs, alter their expressions.
+          Your eye is the only instrument that can reconcile them.</p>
+        <div class="hero-cta">
+          <button class="btn btn-primary" id="continueBtn">▶&nbsp; Continue campaign</button>
+          <button class="btn btn-ghost" id="dailyBtn">◉&nbsp; Daily seed</button>
+        </div>
+        <ul class="hero-stats" id="heroStats"></ul>
+      </div>
+      <figure class="hero-twin" aria-label="Preview: the Prime World and its altered Echo">
+        <div class="twin-frame">
+          <canvas id="heroLeft" width="480" height="360" role="img" aria-label="Prime World preview"></canvas>
+          <canvas id="heroRight" width="480" height="360" role="img" aria-label="Echo World preview with differences ringed"></canvas>
+          <span class="twin-tag tag-left">PRIME</span>
+          <span class="twin-tag tag-right">ECHO</span>
+          <span class="twin-vs" aria-hidden="true">≠</span>
+        </div>
+        <figcaption id="heroCaption">Neon Alley, Tokyo — 3 of 7 divergences ringed</figcaption>
+      </figure>
+    </div>
+
+    <nav class="mode-row" aria-label="Game modes" id="modeRow"></nav>
+
+    <div class="campaign-head">
+      <h2>Campaign — twelve divergences</h2>
+      <p id="campaignNote">Clear a world to unlock the next. Earn up to three stars per level.</p>
+    </div>
+    <div class="level-grid" id="levelGrid" role="list"></div>
+
+    <div class="ach-row">
+      <h2>Achievements</h2>
+      <div class="ach-list" id="achList"></div>
+    </div>
+  </section>
+
+  <!-- ======================= PLAY ======================= -->
+  <section id="screen-play" class="screen hidden" aria-label="Game">
+    <div class="hud" role="toolbar" aria-label="Game status">
+      <div class="hud-title">
+        <strong id="hudLevel">Level 1</strong>
+        <span id="hudScene">Neon Alley · Tokyo</span>
+      </div>
+      <div class="hud-counter" aria-live="polite">
+        <span id="hudFound">0 of 7 found</span>
+        <span class="hud-remain" id="hudRemain">7 remain</span>
+        <span class="progress-track"><i id="hudProgress"></i></span>
+      </div>
+      <div class="hud-stat"><label>Time</label><strong id="hudTime">2:00</strong></div>
+      <div class="hud-stat"><label>Score</label><strong id="hudScore">0</strong></div>
+      <div class="hud-combo" id="hudCombo" title="Combo streak multiplier">
+        <label>Combo</label>
+        <span class="combo-flames" id="comboFlames" aria-hidden="true"></span>
+        <strong id="comboMult">×1.0</strong>
+      </div>
+      <div class="hud-actions">
+        <button class="btn btn-small" id="hintBtn">◎ Hint <span id="hintCost">−50</span></button>
+        <button class="btn btn-small" id="lensBtn" aria-pressed="false">⌕ Lens</button>
+        <button class="btn btn-small" id="pauseBtn">❚❚</button>
+        <button class="btn btn-small btn-ghost" id="quitBtn">✕ Quit</button>
+      </div>
+    </div>
+
+    <div class="duel-bar hidden" id="duelBar" aria-label="Duel score">
+      <div class="duel-side duel-p1"><strong>PLAYER 1</strong><span id="duelP1Score">0</span><small>Click Prime · WASD + F</small></div>
+      <div class="duel-race"><i id="duelRaceFill"></i><span id="duelRaceLabel">First to claim the most divergences wins</span></div>
+      <div class="duel-side duel-p2"><strong>PLAYER 2</strong><span id="duelP2Score">0</span><small>Click Echo · Arrows + Enter</small></div>
+    </div>
+
+    <div class="panels" id="panels">
+      <figure class="panel" id="panelLeft">
+        <div class="panel-stage">
+          <canvas id="canvasLeft" width="960" height="720" tabindex="0" role="img"
+            aria-label="Prime World. Click a spot that differs from the Echo World, or move the crosshair with arrow keys and press Enter."></canvas>
+          <span class="panel-tag">PRIME WORLD</span>
+          <canvas class="lens hidden" id="lensLeft" width="220" height="220" aria-hidden="true"></canvas>
+        </div>
+      </figure>
+      <div class="panel-divider" aria-hidden="true"><span>≠</span></div>
+      <figure class="panel" id="panelRight">
+        <div class="panel-stage">
+          <canvas id="canvasRight" width="960" height="720" tabindex="0" role="img"
+            aria-label="Echo World. Click a spot that differs from the Prime World, or move the crosshair with arrow keys and press Enter."></canvas>
+          <span class="panel-tag tag-echo">ECHO WORLD</span>
+          <canvas class="lens hidden" id="lensRight" width="220" height="220" aria-hidden="true"></canvas>
+        </div>
+      </figure>
+    </div>
+
+    <div class="casefile">
+      <span class="casefile-label">CASE FILE — what shifted</span>
+      <ul class="casefile-chips" id="caseChips"></ul>
+      <span class="casefile-tip" id="caseTip">Click either world to mark a divergence. Wrong guesses break your combo.</span>
+    </div>
+  </section>
+</main>
+
+<!-- ======================= OVERLAYS ======================= -->
+<div class="overlay hidden" id="overlayComplete" role="dialog" aria-modal="true" aria-labelledby="completeTitle">
+  <canvas id="confettiCanvas" aria-hidden="true"></canvas>
+  <div class="card card-complete">
+    <p class="eyebrow" id="completeEyebrow">World reconciled</p>
+    <h2 id="completeTitle">Neon Alley restored</h2>
+    <div class="stars" id="completeStars" aria-label="Three of three stars"><span>★</span><span>★</span><span>★</span></div>
+    <div class="complete-grid" id="completeGrid"></div>
+    <p class="complete-verdict" id="completeVerdict"></p>
+    <div class="card-actions">
+      <button class="btn btn-ghost" id="completeMenuBtn">Menu</button>
+      <button class="btn btn-ghost" id="completeReplayBtn">↺ Replay</button>
+      <button class="btn btn-primary" id="completeNextBtn">Next world →</button>
+    </div>
+  </div>
+</div>
+
+<div class="overlay hidden" id="overlayPause" role="dialog" aria-modal="true" aria-labelledby="pauseTitle">
+  <div class="card">
+    <h2 id="pauseTitle">Paused</h2>
+    <p>The two worlds hold their breath.</p>
+    <div class="card-actions">
+      <button class="btn btn-ghost" id="pauseQuitBtn">Quit to menu</button>
+      <button class="btn btn-primary" id="pauseResumeBtn">Resume</button>
+    </div>
+  </div>
+</div>
+
+<div class="overlay hidden" id="overlayHelp" role="dialog" aria-modal="true" aria-labelledby="helpTitle">
+  <div class="card card-help">
+    <h2 id="helpTitle">How to play</h2>
+    <ul class="help-list">
+      <li><strong>Compare</strong> the Prime World (left) with its Echo (right). The Echo has quietly changed.</li>
+      <li><strong>Click either world</strong> on a changed spot to ring it in both. Find them all before time runs out.</li>
+      <li><strong>Divergences are typed</strong> — things vanish, appear, recolour, resize, rotate, mirror their signs,
+        change count, swap places, alter patterns or expressions, or shift only in shadow and reflection.
+        The case file tells you <em>what kind</em> of change to hunt, never where.</li>
+      <li><strong>Combo:</strong> consecutive finds raise your multiplier. A wrong click costs points, breaks the streak and shakes the worlds.</li>
+      <li><strong>Hints</strong> pulse a region of the scene — never the exact spot — and grow pricier each use.</li>
+      <li><strong>Lens:</strong> toggle ⌕ (or hold L) for a magnifier that shows both worlds enlarged at once.</li>
+      <li><strong>Keyboard:</strong> arrow keys move the crosshair, Enter marks. In a duel, Player 1 uses WASD + F on the Prime side,
+        Player 2 uses arrows + Enter on the Echo side.</li>
+      <li><strong>Modes:</strong> Campaign (12 levels), Blitz (60-second chain), Zen (untimed), Daily Seed (same puzzle for everyone, every day),
+        and Duel (two players, one screen, race to claim).</li>
+    </ul>
+    <div class="card-actions"><button class="btn btn-primary" id="helpCloseBtn">Got it</button></div>
+  </div>
+</div>
+
+<div class="toast-stack" id="toastStack" aria-live="polite"></div>
+<p class="sr-only" id="liveRegion" aria-live="polite"></p>
+
+<footer class="foot">
+  <span>Divergence — every scene generated in your browser from a seed. No two visits paint quite the same world.</span>
+  <span id="footSeed"></span>
+</footer>
+
+<script src="js/rng.js"></script>
+<script src="js/easing.js"></script>
+<script src="js/storage.js"></script>
+<script src="js/audio.js"></script>
+<script src="js/particles.js"></script>
+<script src="js/scenes.js"></script>
+<script src="js/differences.js"></script>
+<script src="js/ui.js"></script>
+<script src="js/main.js"></script>
+</body>
+</html>
